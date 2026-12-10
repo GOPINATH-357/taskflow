@@ -1,0 +1,15 @@
+# Optional: starts MySQL if you don't have it installed locally.
+#   docker compose up -d
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: taskflow-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: taskdb
+    ports:
+      - "3306:3306"
+    volumes:
+      - taskflow-data:/var/lib/mysql
+volumes:
+  taskflow-data:
