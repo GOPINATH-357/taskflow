@@ -1,0 +1,84 @@
+import Dropdown from './Dropdown.jsx';
+import { IconCalendar, IconUser, PriorityIcon, StateIcon } from './Icons.jsx';
+import { PRIORITIES, STATES, avatarColor, formatDate, initials, priorityLabel, stateLabel } from '../utils';
+
+export function Avatar({ user, size = 20 }) {
+  if (!user) return null;
+  return (
+    <span className="avatar" title={user.name}
+          style={{ width: size, height: size, fontSize: size * 0.42, background: avatarColor(user.id) }}>
+      {initials(user.name)}
+    </span>
+  );
+}
+
+/** compact = icon only (used in board cards / list rows) */
+export function StateDropdown({ value, onChange, compact }) {
+  return (
+    <Dropdown
+      value={value}
+      onChange={onChange}
+      title="State"
+      options={STATES.map((s) => ({ ...s, icon: <StateIcon state={s.value} /> }))}
+      trigger={<span className="chip"><StateIcon state={value} />{!compact && stateLabel(value)}</span>}
+    />
+  );
+}
+
+export function PriorityDropdown({ value, onChange, compact }) {
+  return (
+    <Dropdown
+      value={value}
+      onChange={onChange}
+      title="Priority"
+      options={PRIORITIES.map((p) => ({ ...p, icon: <PriorityIcon priority={p.value} /> }))}
+      trigger={<span className="chip"><PriorityIcon priority={value} />{!compact && priorityLabel(value)}</span>}
+    />
+  );
+}
+
+export function AssigneeDropdown({ assignee, members, onChange, compact }) {
+  const options = [
+    { value: null, label: 'No assignee', icon: <IconUser size={14} /> },
+    ...members.map((m) => ({ value: m.userId, label: m.name, icon: <Avatar user={{ id: m.userId, name: m.name }} size={18} /> })),
+  ];
+  return (
+    <Dropdown
+      value={assignee?.id ?? null}
+      onChange={onChange}
+      searchable
+      title="Assignee"
+      options={options}
+      trigger={
+        <span className="chip">
+          {assignee ? <Avatar user={assignee} size={18} /> : <IconUser size={14} />}
+          {!compact && (assignee ? assignee.name : 'Assignee')}
+        </span>
+      }
+    />
+  );
+}
+
+export function DueDateInput({ value, onChange, overdue, compact }) {
+  return (
+    <label className={`chip date-chip ${overdue ? 'overdue' : ''}`} onClick={(e) => e.stopPropagation()} title="Due date">
+      <IconCalendar size={14} />
+      {value ? formatDate(value) : !compact && <span className="muted">Due date</span>}
+      <input type="date" value={value || ''} onChange={(e) => onChange(e.target.value || null)} />
+    </label>
+  );
+}
+
+export function Labels({ labels }) {
+  if (!labels?.length) return null;
+  return (
+    <span className="labels">
+      {labels.map((l) => (
+        <span key={l} className="label-chip"><i style={{ background: labelColor(l) }} />{l}</span>
+      ))}
+    </span>
+  );
+}
+
+const LABEL_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4'];
+export const labelColor = (l) => LABEL_COLORS[[...l].reduce((a, c) => a + c.charCodeAt(0), 0) % LABEL_COLORS.length];

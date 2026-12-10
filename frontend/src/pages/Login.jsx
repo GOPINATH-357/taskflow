@@ -13,26 +13,21 @@ export default function Login() {
     e.preventDefault();
     setBusy(true);
     setError('');
-    try {
-      await login(form.email, form.password);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
+    try { await login(form.email, form.password); } catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
   };
 
   return (
-    <div className="auth-card">
-      <h1>▦ TaskFlow</h1>
-      <p className="muted">Sign in to manage your projects</p>
-      <form onSubmit={submit}>
-        <label>Email<input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-        <label>Password<input type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
+    <div className="auth">
+      <div className="auth-brand"><span className="ws-logo">T</span> TaskFlow</div>
+      <form className="auth-card" onSubmit={submit}>
+        <h1>Sign in to TaskFlow</h1>
+        <p className="muted">Plan, track and ship work with your team.</p>
+        <label>Email<input type="email" required autoFocus placeholder="name@company.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+        <label>Password<input type="password" required placeholder="Enter password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
         {error && <div className="error">{error}</div>}
-        <button className="btn full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button className="btn block" disabled={busy}>{busy ? 'Signing in…' : 'Continue'}</button>
+        <p className="muted center">New to TaskFlow? <Link to="/register">Create an account</Link></p>
       </form>
-      <p className="muted center">No account? <Link to="/register">Register</Link></p>
     </div>
   );
 }

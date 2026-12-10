@@ -7,7 +7,7 @@ A simplified Trello/Jira-style application. Teams create **workspaces** and **pr
 | Backend | Java 17, Spring Boot 3.3, Spring Security, Spring Data JPA (Hibernate) |
 | Auth | JWT (jjwt 0.12), BCrypt password hashing |
 | Database | MySQL 8 |
-| Frontend | React 18 (Vite), React Router, Axios, @hello-pangea/dnd |
+| Frontend | React 18 (Vite), React Router, Axios, @hello-pangea/dnd (no UI library; custom CSS) |
 
 ---
 
@@ -16,7 +16,10 @@ A simplified Trello/Jira-style application. Teams create **workspaces** and **pr
 - **Auth**: register / login with JWT; passwords stored as BCrypt hashes
 - **Workspaces & projects**: the creator of a workspace becomes its ADMIN
 - **Tasks**: create, assign, update, delete; status (To Do / In Progress / Completed), priority (Low / Medium / High), due date, labels, comments
+- **Three layouts for work items**: **List** (grouped by state), **Board** (drag-and-drop Kanban) and **Spreadsheet** (sortable, every cell editable in place)
 - **Drag-and-drop board**: move cards between columns and reorder them; the order is saved in the database
+- **Side panel**: click any work item to edit its title, description and properties inline and to read or add comments, without leaving the page
+- **Clean, Plane-style UI**: sidebar navigation, workspace switcher, project keys (e.g. `WR-12`), state and priority icons, and an Inbox for notifications
 - **Team-member permissions** (enforced in the backend):
 
   | Action | ADMIN | MANAGER | MEMBER |
