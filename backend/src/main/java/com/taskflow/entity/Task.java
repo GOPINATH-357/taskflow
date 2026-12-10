@@ -28,6 +28,8 @@ public class Task {
     @Column(nullable = false, length = 10)
     private Priority priority = Priority.MEDIUM;
 
+    private LocalDate startDate;
+
     private LocalDate dueDate;
 
     /** Order of the card inside its board column. */
@@ -66,6 +68,8 @@ public class Task {
     public void setStatus(TaskStatus status) { this.status = status; }
     public Priority getPriority() { return priority; }
     public void setPriority(Priority priority) { this.priority = priority; }
+    public LocalDate getStartDate() { return startDate; }
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
     public LocalDate getDueDate() { return dueDate; }
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
     public int getPosition() { return position; }

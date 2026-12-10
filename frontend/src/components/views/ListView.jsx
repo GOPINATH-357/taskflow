@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { IconChevron, IconPlus, StateIcon } from '../Icons.jsx';
-import { AssigneeDropdown, DueDateInput, Labels, PriorityDropdown, StateDropdown } from '../Properties.jsx';
+import { AssigneeDropdown, DueDateInput, Labels, PriorityDropdown, StartDateInput, StateDropdown } from '../Properties.jsx';
 import { STATES } from '../../utils';
 
 export default function ListView({ tasks, members, keyPrefix, onOpen, onUpdate, onAdd }) {
@@ -28,7 +28,8 @@ export default function ListView({ tasks, members, keyPrefix, onOpen, onUpdate, 
                   <Labels labels={t.labels} />
                   <StateDropdown value={t.status} onChange={(v) => onUpdate(t, { status: v })} />
                   <PriorityDropdown value={t.priority} compact onChange={(v) => onUpdate(t, { priority: v })} />
-                  <DueDateInput value={t.dueDate} overdue={t.overdue} onChange={(v) => onUpdate(t, { dueDate: v })} />
+                  <StartDateInput value={t.startDate} max={t.dueDate} compact onChange={(v) => onUpdate(t, { startDate: v })} />
+                  <DueDateInput value={t.dueDate} min={t.startDate} overdue={t.overdue} onChange={(v) => onUpdate(t, { dueDate: v })} />
                   <AssigneeDropdown assignee={t.assignee} members={members} compact onChange={(v) => onUpdate(t, { assigneeId: v })} />
                 </div>
               </div>

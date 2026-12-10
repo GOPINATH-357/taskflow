@@ -20,6 +20,7 @@ public final class TaskDtos {
             @Size(max = 2000) String description,
             TaskStatus status,
             Priority priority,
+            LocalDate startDate,
             LocalDate dueDate,
             Long assigneeId,
             Set<@Size(max = 30) String> labels) {}
@@ -28,12 +29,12 @@ public final class TaskDtos {
     public record StatusUpdateRequest(@NotNull TaskStatus status, Integer position) {}
 
     public record TaskDto(Long id, String title, String description, TaskStatus status,
-                          Priority priority, LocalDate dueDate, int position, Long projectId,
+                          Priority priority, LocalDate startDate, LocalDate dueDate, int position, Long projectId,
                           UserDto assignee, UserDto createdBy, Set<String> labels,
                           boolean overdue, LocalDateTime createdAt) {
         public static TaskDto from(Task t) {
             return new TaskDto(t.getId(), t.getTitle(), t.getDescription(), t.getStatus(),
-                    t.getPriority(), t.getDueDate(), t.getPosition(), t.getProject().getId(),
+                    t.getPriority(), t.getStartDate(), t.getDueDate(), t.getPosition(), t.getProject().getId(),
                     UserDto.from(t.getAssignee()), UserDto.from(t.getCreatedBy()),
                     new TreeSet<>(t.getLabels()), t.isOverdue(), t.getCreatedAt());
         }

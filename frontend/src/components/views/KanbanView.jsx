@@ -1,6 +1,6 @@
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import { IconPlus, StateIcon } from '../Icons.jsx';
-import { AssigneeDropdown, DueDateInput, Labels, PriorityDropdown } from '../Properties.jsx';
+import { AssigneeDropdown, DateRangeChip, DueDateInput, Labels, PriorityDropdown } from '../Properties.jsx';
 import { STATES } from '../../utils';
 
 export default function KanbanView({ tasks, members, keyPrefix, dragDisabled, onOpen, onUpdate, onMove, onAdd }) {
@@ -35,7 +35,9 @@ export default function KanbanView({ tasks, members, keyPrefix, dragDisabled, on
                             <div className="kb-title">{t.title}</div>
                             <div className="kb-props">
                               <PriorityDropdown value={t.priority} compact onChange={(v) => onUpdate(t, { priority: v })} />
-                              <DueDateInput value={t.dueDate} overdue={t.overdue} compact onChange={(v) => onUpdate(t, { dueDate: v })} />
+                              {t.startDate
+                                ? <DateRangeChip start={t.startDate} due={t.dueDate} overdue={t.overdue} />
+                                : <DueDateInput value={t.dueDate} overdue={t.overdue} compact onChange={(v) => onUpdate(t, { dueDate: v })} />}
                               <Labels labels={t.labels} />
                               <span className="push" />
                               <AssigneeDropdown assignee={t.assignee} members={members} compact onChange={(v) => onUpdate(t, { assigneeId: v })} />

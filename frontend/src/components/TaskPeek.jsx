@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import api, { errorMessage } from '../api';
 import { useAuth } from '../AuthContext.jsx';
 import { IconCalendar, IconComment, IconTag, IconTrash, IconUser, IconX, PriorityIcon, StateIcon } from './Icons.jsx';
-import { AssigneeDropdown, Avatar, DueDateInput, PriorityDropdown, StateDropdown, labelColor } from './Properties.jsx';
+import { AssigneeDropdown, Avatar, DueDateInput, PriorityDropdown, StartDateInput, StateDropdown, labelColor } from './Properties.jsx';
 import { timeAgo } from '../utils';
 
 /** Side panel that opens when a work item is clicked (like Plane's "peek overview"). */
@@ -100,9 +100,15 @@ export default function TaskPeek({ task, members, keyPrefix, canDelete, onClose,
             <span className="prop-label"><IconUser size={14} /> Assignee</span>
             <AssigneeDropdown assignee={task.assignee} members={members} onChange={(v) => save({ assigneeId: v })} />
 
+            <span className="prop-label"><IconCalendar size={14} /> Start date</span>
+            <div className="row">
+              <StartDateInput value={task.startDate} max={task.dueDate} onChange={(v) => save({ startDate: v })} />
+              {task.startDate && <button className="link-btn" onClick={() => save({ startDate: null })}>Clear</button>}
+            </div>
+
             <span className="prop-label"><IconCalendar size={14} /> Due date</span>
             <div className="row">
-              <DueDateInput value={task.dueDate} overdue={task.overdue} onChange={(v) => save({ dueDate: v })} />
+              <DueDateInput value={task.dueDate} min={task.startDate} overdue={task.overdue} onChange={(v) => save({ dueDate: v })} />
               {task.dueDate && <button className="link-btn" onClick={() => save({ dueDate: null })}>Clear</button>}
             </div>
 

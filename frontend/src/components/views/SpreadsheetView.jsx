@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { IconDown } from '../Icons.jsx';
-import { AssigneeDropdown, DueDateInput, Labels, PriorityDropdown, StateDropdown } from '../Properties.jsx';
+import { AssigneeDropdown, DueDateInput, Labels, PriorityDropdown, StartDateInput, StateDropdown } from '../Properties.jsx';
 import { formatDate } from '../../utils';
 
 const PRIORITY_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 };
@@ -13,6 +13,7 @@ const COLUMNS = [
   { key: 'priority', label: 'Priority', sort: (t) => PRIORITY_ORDER[t.priority] },
   { key: 'assignee', label: 'Assignee', sort: (t) => t.assignee?.name ?? '~' },
   { key: 'labels', label: 'Labels', sort: (t) => t.labels.join(',') || '~' },
+  { key: 'startDate', label: 'Start date', sort: (t) => t.startDate ?? '9999' },
   { key: 'dueDate', label: 'Due date', sort: (t) => t.dueDate ?? '9999' },
   { key: 'createdAt', label: 'Created on', sort: (t) => t.createdAt },
 ];
@@ -50,7 +51,8 @@ export default function SpreadsheetView({ tasks, members, keyPrefix, onOpen, onU
               <td><PriorityDropdown value={t.priority} onChange={(v) => onUpdate(t, { priority: v })} /></td>
               <td><AssigneeDropdown assignee={t.assignee} members={members} onChange={(v) => onUpdate(t, { assigneeId: v })} /></td>
               <td>{t.labels.length ? <Labels labels={t.labels} /> : <span className="muted">—</span>}</td>
-              <td><DueDateInput value={t.dueDate} overdue={t.overdue} onChange={(v) => onUpdate(t, { dueDate: v })} /></td>
+              <td><StartDateInput value={t.startDate} max={t.dueDate} onChange={(v) => onUpdate(t, { startDate: v })} /></td>
+              <td><DueDateInput value={t.dueDate} min={t.startDate} overdue={t.overdue} onChange={(v) => onUpdate(t, { dueDate: v })} /></td>
               <td className="muted">{formatDate(t.createdAt.slice(0, 10))}</td>
             </tr>
           ))}

@@ -313,3 +313,5 @@ label > input { margin-top: 6px; }
   .page { padding: 16px; }
   .row-props .labels { display: none; }
 }
+
+.overdue-chip { color: var(--danger); border-color: #fecaca; background: #fef2f2; }

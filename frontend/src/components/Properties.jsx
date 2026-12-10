@@ -1,6 +1,6 @@
 import Dropdown from './Dropdown.jsx';
 import { IconCalendar, IconUser, PriorityIcon, StateIcon } from './Icons.jsx';
-import { PRIORITIES, STATES, avatarColor, formatDate, initials, priorityLabel, stateLabel } from '../utils';
+import { PRIORITIES, STATES, avatarColor, formatDate, formatRange, initials, priorityLabel, stateLabel } from '../utils';
 
 export function Avatar({ user, size = 20 }) {
   if (!user) return null;
@@ -59,13 +59,29 @@ export function AssigneeDropdown({ assignee, members, onChange, compact }) {
   );
 }
 
-export function DueDateInput({ value, onChange, overdue, compact }) {
+export function DateInput({ value, onChange, overdue, compact, placeholder, title, min, max }) {
   return (
-    <label className={`chip date-chip ${overdue ? 'overdue' : ''}`} onClick={(e) => e.stopPropagation()} title="Due date">
+    <label className={`chip date-chip ${overdue ? 'overdue' : ''}`} onClick={(e) => e.stopPropagation()} title={title}>
       <IconCalendar size={14} />
-      {value ? formatDate(value) : !compact && <span className="muted">Due date</span>}
-      <input type="date" value={value || ''} onChange={(e) => onChange(e.target.value || null)} />
+      {value ? formatDate(value) : !compact && <span className="muted">{placeholder}</span>}
+      <input type="date" value={value || ''} min={min || undefined} max={max || undefined}
+             onChange={(e) => onChange(e.target.value || null)} />
     </label>
+  );
+}
+
+/** min = start date, so the browser picker can't choose a due date before it */
+export const DueDateInput = ({ min, ...p }) => <DateInput placeholder="Due date" title="Due date" min={min} {...p} />;
+/** max = due date, so the start date can't be after it */
+export const StartDateInput = ({ max, ...p }) => <DateInput placeholder="Start date" title="Start date" max={max} {...p} />;
+
+/** Read-only "Dec 9 → Dec 13" chip used on board cards. */
+export function DateRangeChip({ start, due, overdue }) {
+  if (!start && !due) return null;
+  return (
+    <span className={`chip static ${overdue ? 'overdue-chip' : ''}`} title="Start → Due">
+      <IconCalendar size={14} />{formatRange(start, due)}
+    </span>
   );
 }
 

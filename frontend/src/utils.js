@@ -29,6 +29,9 @@ export const avatarColor = (id = 0) => AVATAR_COLORS[id % AVATAR_COLORS.length];
 export const formatDate = (d) =>
   d ? new Date(d + (d.length === 10 ? 'T00:00:00' : '')).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
 
+export const formatRange = (start, due) =>
+  start && due ? `${formatDate(start)} → ${formatDate(due)}` : start ? `From ${formatDate(start)}` : due ? formatDate(due) : '';
+
 export const timeAgo = (iso) => {
   const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
   if (s < 60) return 'just now';
@@ -43,6 +46,7 @@ export const toRequest = (task, patch = {}) => ({
   description: task.description,
   status: task.status,
   priority: task.priority,
+  startDate: task.startDate || null,
   dueDate: task.dueDate || null,
   assigneeId: task.assignee?.id ?? null,
   labels: task.labels || [],

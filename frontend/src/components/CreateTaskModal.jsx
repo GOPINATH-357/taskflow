@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import api, { errorMessage } from '../api';
-import { AssigneeDropdown, DueDateInput, PriorityDropdown, StateDropdown } from './Properties.jsx';
+import { AssigneeDropdown, DueDateInput, PriorityDropdown, StartDateInput, StateDropdown } from './Properties.jsx';
 import { IconTag, IconX } from './Icons.jsx';
 
 export default function CreateTaskModal({ projectId, projectName, keyPrefix, members, defaultStatus = 'TODO', onClose, onCreated }) {
   const [form, setForm] = useState({
-    title: '', description: '', status: defaultStatus, priority: 'MEDIUM', dueDate: null, assigneeId: null, labels: '',
+    title: '', description: '', status: defaultStatus, priority: 'MEDIUM', startDate: null, dueDate: null, assigneeId: null, labels: '',
   });
   const [another, setAnother] = useState(false);
   const [error, setError] = useState('');
@@ -16,6 +16,10 @@ export default function CreateTaskModal({ projectId, projectName, keyPrefix, mem
   const submit = async (e) => {
     e.preventDefault();
     if (!form.title.trim()) return;
+    if (form.startDate && form.dueDate && form.startDate > form.dueDate) {
+      setError('Start date cannot be after the due date');
+      return;
+    }
     setBusy(true);
     try {
       const body = { ...form, labels: form.labels.split(',').map((l) => l.trim()).filter(Boolean) };
@@ -46,7 +50,8 @@ export default function CreateTaskModal({ projectId, projectName, keyPrefix, mem
           <PriorityDropdown value={form.priority} onChange={(v) => setForm({ ...form, priority: v })} />
           <AssigneeDropdown assignee={assignee ? { id: assignee.userId, name: assignee.name } : null}
                             members={members} onChange={(v) => setForm({ ...form, assigneeId: v })} />
-          <DueDateInput value={form.dueDate} onChange={(v) => setForm({ ...form, dueDate: v })} />
+          <StartDateInput value={form.startDate} max={form.dueDate} onChange={(v) => setForm({ ...form, startDate: v })} />
+          <DueDateInput value={form.dueDate} min={form.startDate} onChange={(v) => setForm({ ...form, dueDate: v })} />
           <label className="chip label-field"><IconTag size={14} />
             <input placeholder="Labels, comma separated" value={form.labels} onChange={(e) => setForm({ ...form, labels: e.target.value })} />
           </label>

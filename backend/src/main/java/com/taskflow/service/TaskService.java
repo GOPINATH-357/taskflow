@@ -142,6 +142,10 @@ public class TaskService {
         t.setDescription(req.description());
         if (req.status() != null) t.setStatus(req.status());
         if (req.priority() != null) t.setPriority(req.priority());
+        if (req.startDate() != null && req.dueDate() != null && req.startDate().isAfter(req.dueDate())) {
+            throw ApiException.badRequest("Start date cannot be after the due date");
+        }
+        t.setStartDate(req.startDate());
         t.setDueDate(req.dueDate());
 
         if (req.assigneeId() == null) {
