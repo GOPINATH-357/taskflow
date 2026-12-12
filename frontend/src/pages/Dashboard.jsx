@@ -4,6 +4,7 @@ import api, { errorMessage } from '../api';
 import { useWorkspace } from '../WorkspaceContext.jsx';
 import { Avatar } from '../components/Properties.jsx';
 import { PriorityIcon, StateIcon } from '../components/Icons.jsx';
+import Loading from '../components/Loading.jsx';
 import { formatDate, projectKey } from '../utils';
 
 /** Dashboard for Project Managers / Leads (ADMIN and MANAGER only; enforced by the API). */
@@ -19,7 +20,7 @@ export default function Dashboard() {
   }, [id]);
 
   if (error) return <div className="page"><div className="error">{error}</div></div>;
-  if (!d) return <div className="page muted">Loading…</div>;
+  if (!d) return <Loading />;
 
   const key = projectKey(d.projectName);
   const project = projects.find((p) => String(p.id) === id);
@@ -33,8 +34,8 @@ export default function Dashboard() {
   const maxLoad = Math.max(1, ...d.workload.map((w) => w.open + w.completed));
 
   return (
-    <div className="page">
-      <header className="page-head">
+    <>
+      <header className="page-head sticky">
         <div className="crumbs">
           {project && <Link to={`/workspaces/${project.workspaceId}`}>{project.workspaceName}</Link>}
           {project && <span>/</span>}
@@ -44,6 +45,8 @@ export default function Dashboard() {
         </div>
         <Link className="btn ghost" to={`/projects/${id}`}>Open work items</Link>
       </header>
+
+      <div className="page">
 
       <div className="stat-grid">
         <Stat label="Total work items" value={d.totalTasks} />
@@ -106,7 +109,8 @@ export default function Dashboard() {
           </tbody>
         </table>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

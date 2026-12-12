@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api';
 import { useAuth } from '../AuthContext.jsx';
 import { useWorkspace } from '../WorkspaceContext.jsx';
 import Dropdown from '../components/Dropdown.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import Loading from '../components/Loading.jsx';
 import { Avatar } from '../components/Properties.jsx';
 import { IconChart, IconLayers, IconPlus, IconTrash } from '../components/Icons.jsx';
 import { projectKey } from '../utils';
@@ -11,43 +13,26 @@ import { projectKey } from '../utils';
 const ROLES = ['ADMIN', 'MANAGER', 'MEMBER'];
 const roleOptions = ROLES.map((r) => ({ value: r, label: r[0] + r.slice(1).toLowerCase() }));
 
+/** Workspace page: its projects (create via the shared dialog) and member management. */
 export default function WorkspaceDetail() {
   const { id } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
-  const { setCurrentId, loadProjects, loadWorkspaces } = useWorkspace();
+  const { setCurrentId, projects: allProjects, loadWorkspaces, openCreateProject } = useWorkspace();
   const [ws, setWs] = useState(null);
-  const [projects, setProjects] = useState([]);
   const [members, setMembers] = useState([]);
   const [tab, setTab] = useState('projects');
-  const [showProjectForm, setShowProjectForm] = useState(false);
-  const [projectForm, setProjectForm] = useState({ name: '', description: '' });
   const [memberForm, setMemberForm] = useState({ email: '', role: 'MEMBER' });
   const [error, setError] = useState('');
+  const [removeId, setRemoveId] = useState(null);
 
   useEffect(() => {
     setCurrentId(id);
-    Promise.all([api.get(`/workspaces/${id}`), api.get(`/workspaces/${id}/projects`), api.get(`/workspaces/${id}/members`)])
-      .then(([w, p, m]) => { setWs(w.data); setProjects(p.data); setMembers(m.data); })
+    Promise.all([api.get(`/workspaces/${id}`), api.get(`/workspaces/${id}/members`)])
+      .then(([w, m]) => { setWs(w.data); setMembers(m.data); })
       .catch((e) => setError(errorMessage(e)));
   }, [id, setCurrentId]);
 
-  useEffect(() => {
-    if (searchParams.get('new')) { setTab('projects'); setShowProjectForm(true); setSearchParams({}); }
-  }, [searchParams, setSearchParams]);
-
   const run = async (fn) => { try { setError(''); await fn(); } catch (e) { setError(errorMessage(e)); } };
-
-  const createProject = (e) => {
-    e.preventDefault();
-    run(async () => {
-      const { data } = await api.post(`/workspaces/${id}/projects`, projectForm);
-      setProjects([data, ...projects]);
-      setProjectForm({ name: '', description: '' });
-      setShowProjectForm(false);
-      loadProjects();
-    });
-  };
 
   const addMember = (e) => {
     e.preventDefault();
@@ -65,14 +50,15 @@ export default function WorkspaceDetail() {
   });
 
   const remove = (userId) => run(async () => {
-    if (!confirm('Remove this member from the workspace?')) return;
     await api.delete(`/workspaces/${id}/members/${userId}`);
     setMembers(members.filter((m) => m.userId !== userId));
     loadWorkspaces();
   });
 
-  if (!ws) return <div className="page">{error ? <div className="error">{error}</div> : <span className="muted">Loading…</span>}</div>;
+  if (!ws) return error ? <div className="page"><div className="error">{error}</div></div> : <Loading />;
 
+  // Projects come from the shared workspace context, so a project created in the sidebar shows up here instantly
+  const projects = allProjects.filter((p) => String(p.workspaceId) === String(id));
   const isAdmin = ws.myRole === 'ADMIN';
   const canManage = ws.myRole !== 'MEMBER';
 
@@ -83,6 +69,7 @@ export default function WorkspaceDetail() {
           <h1>{ws.name} <span className={`role role-${ws.myRole}`}>{ws.myRole}</span></h1>
           <p className="muted">{ws.description || 'Workspace settings, projects and members'}</p>
         </div>
+        {canManage && <button className="btn" onClick={openCreateProject}><IconPlus size={15} /> Create project</button>}
       </header>
 
       <div className="tabs">
@@ -93,42 +80,30 @@ export default function WorkspaceDetail() {
       {error && <div className="error">{error}</div>}
 
       {tab === 'projects' && (
-        <>
-          {canManage && !showProjectForm && (
-            <button className="btn" onClick={() => setShowProjectForm(true)}><IconPlus size={15} /> New project</button>
-          )}
-          {showProjectForm && (
-            <form className="panel form-row" onSubmit={createProject}>
-              <input autoFocus placeholder="Project name" required value={projectForm.name} onChange={(e) => setProjectForm({ ...projectForm, name: e.target.value })} />
-              <input placeholder="Description" value={projectForm.description} onChange={(e) => setProjectForm({ ...projectForm, description: e.target.value })} />
-              <button className="btn">Create project</button>
-              <button type="button" className="btn ghost" onClick={() => setShowProjectForm(false)}>Cancel</button>
-            </form>
-          )}
-          <div className="cards mt">
-            {projects.map((p) => (
-              <div key={p.id} className="project-card">
-                <div className="project-card-top">
-                  <span className="proj-key lg">{projectKey(p.name)}</span>
-                  <div>
-                    <strong>{p.name}</strong>
-                    <p className="muted small">{p.description || 'No description'}</p>
-                  </div>
-                </div>
-                <div className="row">
-                  <Link className="btn sm" to={`/projects/${p.id}`}><IconLayers size={14} /> Work items</Link>
-                  {canManage && <Link className="btn sm ghost" to={`/projects/${p.id}/dashboard`}><IconChart size={14} /> Dashboard</Link>}
+        <div className="cards">
+          {projects.map((p) => (
+            <div key={p.id} className="project-card">
+              <div className="project-card-top">
+                <span className="proj-key lg">{projectKey(p.name)}</span>
+                <div>
+                  <strong>{p.name}</strong>
+                  <p className="muted small">{p.description || 'No description'}</p>
                 </div>
               </div>
-            ))}
-            {projects.length === 0 && (
-              <div className="empty-state">
-                <h3>No projects yet</h3>
-                <p className="muted">{canManage ? 'Create a project to start tracking work items.' : 'Ask an admin or manager to create a project.'}</p>
+              <div className="row">
+                <Link className="btn sm" to={`/projects/${p.id}`}><IconLayers size={14} /> Work items</Link>
+                {canManage && <Link className="btn sm ghost" to={`/projects/${p.id}/dashboard`}><IconChart size={14} /> Dashboard</Link>}
               </div>
-            )}
-          </div>
-        </>
+            </div>
+          ))}
+          {projects.length === 0 && (
+            <div className="empty-state">
+              <h3>No projects yet</h3>
+              <p className="muted">{canManage ? 'Projects group the work items of one product, client or goal.' : 'Ask an admin or manager to create a project.'}</p>
+              {canManage && <button className="btn" onClick={openCreateProject}><IconPlus size={15} /> Create project</button>}
+            </div>
+          )}
+        </div>
       )}
 
       {tab === 'members' && (
@@ -157,7 +132,7 @@ export default function WorkspaceDetail() {
                   </td>
                   <td className="right">
                     {isAdmin && m.userId !== user.id && (
-                      <button className="icon-btn danger" title="Remove" onClick={() => remove(m.userId)}><IconTrash size={15} /></button>
+                      <button className="icon-btn danger" title="Remove" onClick={() => setRemoveId(m.userId)}><IconTrash size={15} /></button>
                     )}
                   </td>
                 </tr>
@@ -170,6 +145,16 @@ export default function WorkspaceDetail() {
             <div><span className="role role-MEMBER">MEMBER</span> Create, update and move work items, and comment</div>
           </div>
         </>
+      )}
+      {removeId !== null && (
+        <ConfirmDialog
+          title="Remove member?"
+          message="They will lose access to this workspace and its projects."
+          confirmLabel="Remove"
+          danger
+          onConfirm={() => { const uid = removeId; setRemoveId(null); remove(uid); }}
+          onCancel={() => setRemoveId(null)}
+        />
       )}
     </div>
   );

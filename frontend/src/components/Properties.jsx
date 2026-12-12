@@ -61,7 +61,8 @@ export function AssigneeDropdown({ assignee, members, onChange, compact }) {
 
 export function DateInput({ value, onChange, overdue, compact, placeholder, title, min, max }) {
   return (
-    <label className={`chip date-chip ${overdue ? 'overdue' : ''}`} onClick={(e) => e.stopPropagation()} title={title}>
+    <label className={`chip date-chip ${overdue ? 'overdue' : ''}`} title={title}
+           onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('dropdown:open', { detail: null })); }}>
       <IconCalendar size={14} />
       {value ? formatDate(value) : !compact && <span className="muted">{placeholder}</span>}
       <input type="date" value={value || ''} min={min || undefined} max={max || undefined}

@@ -8,6 +8,7 @@ import ListView from '../components/views/ListView.jsx';
 import KanbanView from '../components/views/KanbanView.jsx';
 import SpreadsheetView from '../components/views/SpreadsheetView.jsx';
 import TaskPeek from '../components/TaskPeek.jsx';
+import Loading from '../components/Loading.jsx';
 import CreateTaskModal from '../components/CreateTaskModal.jsx';
 import { Avatar } from '../components/Properties.jsx';
 import {
@@ -107,7 +108,7 @@ export default function ProjectIssues() {
     }
   };
 
-  if (!project) return error ? <div className="page"><div className="error">{error}</div></div> : <div className="page muted">Loading…</div>;
+  if (!project) return error ? <div className="page"><div className="error">{error}</div></div> : <Loading />;
 
   const key = projectKey(project.name);
   const canManage = project.myRole !== 'MEMBER';

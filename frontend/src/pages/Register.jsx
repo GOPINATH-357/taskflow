@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 import { errorMessage } from '../api';
+import AuthLayout, { AuthField } from '../components/AuthLayout.jsx';
+import { IconArrowRight, IconLock, IconMail, IconUser } from '../components/Icons.jsx';
 
 export default function Register() {
   const { register } = useAuth();
@@ -18,18 +20,18 @@ export default function Register() {
   const field = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) });
 
   return (
-    <div className="auth">
-      <div className="auth-brand"><span className="ws-logo">T</span> TaskFlow</div>
-      <form className="auth-card" onSubmit={submit}>
-        <h1>Create your account</h1>
-        <p className="muted">Get started in less than a minute.</p>
-        <label>Full name<input required autoFocus placeholder="Your name" {...field('name')} /></label>
-        <label>Email<input type="email" required placeholder="name@company.com" {...field('email')} /></label>
-        <label>Password<input type="password" minLength={6} required placeholder="At least 6 characters" {...field('password')} /></label>
+    <AuthLayout title="Create your account" subtitle="Set up TaskFlow for your team in a minute."
+                footer={<>Already have an account? <Link to="/login">Sign in</Link></>}>
+      <form className="au-form" onSubmit={submit}>
+        <AuthField label="FULL NAME" icon={<IconUser size={16} />} required autoFocus placeholder="Your name"
+                   autoComplete="name" {...field('name')} />
+        <AuthField label="EMAIL" icon={<IconMail size={16} />} type="email" required placeholder="name@company.com"
+                   autoComplete="email" {...field('email')} />
+        <AuthField label="PASSWORD" icon={<IconLock size={16} />} password required minLength={6}
+                   placeholder="At least 6 characters" autoComplete="new-password" {...field('password')} />
         {error && <div className="error">{error}</div>}
-        <button className="btn block" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
-        <p className="muted center">Already have an account? <Link to="/login">Sign in</Link></p>
+        <button className="au-submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'} <IconArrowRight size={16} /></button>
       </form>
-    </div>
+    </AuthLayout>
   );
 }

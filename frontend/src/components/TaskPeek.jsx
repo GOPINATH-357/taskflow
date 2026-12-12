@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext.jsx';
 import { IconCalendar, IconComment, IconTag, IconTrash, IconUser, IconX, PriorityIcon, StateIcon } from './Icons.jsx';
 import { AssigneeDropdown, Avatar, DueDateInput, PriorityDropdown, StartDateInput, StateDropdown, labelColor } from './Properties.jsx';
 import { timeAgo } from '../utils';
+import ConfirmDialog from './ConfirmDialog.jsx';
 
 /** Side panel that opens when a work item is clicked (like Plane's "peek overview"). */
 export default function TaskPeek({ task, members, keyPrefix, canDelete, onClose, onUpdate, onDelete }) {
@@ -14,6 +15,7 @@ export default function TaskPeek({ task, members, keyPrefix, canDelete, onClose,
   const [comments, setComments] = useState([]);
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
+  const [confirmDel, setConfirmDel] = useState(false);
 
   useEffect(() => {
     setTitle(task.title);
@@ -25,10 +27,10 @@ export default function TaskPeek({ task, members, keyPrefix, canDelete, onClose,
   }, [task.id]);
 
   useEffect(() => {
-    const esc = (e) => e.key === 'Escape' && onClose();
+    const esc = (e) => e.key === 'Escape' && !confirmDel && onClose();
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
-  }, [onClose]);
+  }, [onClose, confirmDel]);
 
   const save = async (patch) => {
     try { setError(''); await onUpdate(task, patch); } catch (e) { setError(errorMessage(e)); }
@@ -73,7 +75,7 @@ export default function TaskPeek({ task, members, keyPrefix, canDelete, onClose,
           <span className="item-id">{keyPrefix}-{task.id}</span>
           <div className="row">
             {showDelete && (
-              <button className="icon-btn danger" title="Delete" onClick={() => confirm('Delete this work item?') && onDelete(task)}>
+              <button className="icon-btn danger" title="Delete" onClick={() => setConfirmDel(true)}>
                 <IconTrash size={16} />
               </button>
             )}
@@ -148,6 +150,16 @@ export default function TaskPeek({ task, members, keyPrefix, canDelete, onClose,
           </div>
         </div>
       </aside>
+      {confirmDel && (
+        <ConfirmDialog
+          title="Delete this work item?"
+          message="This also removes its comments and can't be undone."
+          confirmLabel="Delete"
+          danger
+          onConfirm={() => { setConfirmDel(false); onDelete(task); }}
+          onCancel={() => setConfirmDel(false)}
+        />
+      )}
     </>
   );
 }

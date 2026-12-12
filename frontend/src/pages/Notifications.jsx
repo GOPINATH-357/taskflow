@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
 import { IconBell } from '../components/Icons.jsx';
+import Loading from '../components/Loading.jsx';
 import { timeAgo } from '../utils';
 
 export default function Notifications() {
@@ -22,7 +23,7 @@ export default function Notifications() {
     setItems(items.map((i) => ({ ...i, read: true })));
   };
 
-  if (!items) return <div className="page muted">Loading…</div>;
+  if (!items) return <Loading />;
   const shown = tab === 'unread' ? items.filter((i) => !i.read) : items;
   const unread = items.filter((i) => !i.read).length;
 
